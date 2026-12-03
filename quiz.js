@@ -1862,6 +1862,7 @@ function showResult() {
   paintCount();
   resultShown = true;
   show('resultScreen');
+  initStickyBar();
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -2192,6 +2193,21 @@ function viewProduct() {
   subscribeToMailerLite(userName, userEmail, R.apiType, R.mailerliteField, 'completed', 'blueprint_view');
   const url = `${CFG.productPageUrl}?ref=${encodeURIComponent(ASSESSMENT_ID)}&utm_source=quiz&utm_medium=assessment_view&utm_campaign=${encodeURIComponent(UTM_SOURCE)}`;
   window.location.href = url;
+}
+
+let stickyObserver = null;
+function initStickyBar() {
+  const bar = document.getElementById('stickyBar');
+  const btn = document.getElementById('checklistBtn');
+  if (!bar || !btn) return;
+  if (stickyObserver) stickyObserver.disconnect();
+  if ('IntersectionObserver' in window) {
+    stickyObserver = new IntersectionObserver((entries) => {
+      const e = entries[0];
+      bar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }, { threshold: 0 });
+    stickyObserver.observe(btn);
+  }
 }
 
 function goToChecklist() {

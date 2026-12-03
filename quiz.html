@@ -248,8 +248,8 @@ a{color:inherit}
 .btn-dm-open:hover{background:var(--terra-deep);border-color:var(--terra-deep)}
 .dm-note{font-size:11px;color:var(--muted-soft);margin-top:8px;line-height:1.5}
 
-.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(252,250,247,.97);border-top:1px solid rgba(0,0,0,.1);transform:translateY(100%);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s}
-.stickybar.show{transform:none;visibility:visible;transition:transform .3s ease}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(252,250,247,.97);border-top:1px solid rgba(0,0,0,.1);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.stickybar.show{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .25s ease}
 .stickybar .sb-info{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stickybar .sb-info b{color:var(--ink)}
 .stickybar button{flex:none;background:var(--terra);color:#fff;border:none;font-weight:700;font-size:13px;border-radius:999px;padding:11px 18px;cursor:pointer;white-space:nowrap}
@@ -810,68 +810,60 @@ a{color:inherit}
       <p class="assessment-note">This suggests a starting point for educational purposes. It is not a medical diagnosis.</p>
       <div class="redflag-box" id="redFlagBox"></div>
 
-      <div id="closestFitVisualCard"></div>
-
-      <div class="result-section reveal">
-        <div class="score-panel" id="scorePanel"></div>
+      <div class="path-card path-primary">
+        <img class="path-cover" src="/images/checklist-preview.jpg" alt="Tonight's guided protocol preview" loading="lazy" onerror="this.remove()">
+        <span class="path-kicker">Free · Guided · Matched to your result</span>
+        <div class="path-title" id="checklistHook">Start Tonight's Guided Protocol</div>
+        <p class="path-desc">Timed steps, matched to your result, right now. No reading required.</p>
+        <button class="btn-checklist" id="checklistBtn" type="button" onclick="goToChecklist()">Start Tonight &rarr;</button>
+        <span class="path-primary-sub">We'll carry your details over, so there's nothing to re-enter.</span>
       </div>
 
-      <div class="result-section reveal">
-        <div class="audit-box" id="answerAudit"></div>
-      </div>
+      <details class="offer-details" id="resultDetailsToggle">
+        <summary>See your score breakdown, why this pattern fits, and tonight's steps</summary>
 
-      <div class="result-section reveal">
-        <div class="quick-action" id="quickAction"></div>
-      </div>
+        <div id="closestFitVisualCard"></div>
 
-      <div class="result-section reveal">
-        <div class="reframe-block" id="reframeBlock"></div>
-      </div>
-
-      <div class="result-section reveal" id="prevalenceBox"></div>
-
-      <div class="result-section reveal">
-        <div class="section-label">Why this pattern points here</div>
-        <div class="headline" id="resultSeeing"></div>
-      </div>
-      <div class="result-section reveal">
-        <div class="section-label">What the research does and doesn't say</div>
-        <p class="science-text" id="resultWhy"></p>
-        <p class="tried-line" id="triedLine"></p>
-      </div>
-      <div class="result-section reveal">
-        <div class="section-label">What else this could be</div>
-        <div class="rules-box"><p id="resultRulesOut"></p></div>
-      </div>
-      <div class="result-section reveal" style="border-bottom:none;">
-        <div class="section-label">What to try tonight</div>
-        <div class="steps-list-result" id="resultSteps"></div>
-      </div>
-      <div class="result-section reveal" style="border-bottom:none; padding-top:6px;">
-        <div class="section-label">What to monitor</div>
-        <p class="science-text" id="resultMonitor"></p>
-      </div>
-
-      <div class="blog-recs-section" id="blogRecsSection">
-        <div class="section-label">In-depth technique guides</div>
-        <h3 class="blog-recs-title">Step-by-Step Practical Reading</h3>
-        <p class="path-desc">Deep-dive protocols matched to your baby's starting point.</p>
-        <div class="guide-grid" id="guideCardGrid"></div>
-      </div>
-
-      <div class="video-spotlight-card" id="videoSpotlightBox">
-        <div class="vs-badge">Demonstration Video</div>
-        <h3 class="vs-title" id="vsTitle">Technique Video</h3>
-        <p class="vs-desc" id="vsDesc">Watch the exact physical positioning demonstrated step-by-step.</p>
-        <div class="vs-actions">
-          <a class="vs-link-btn" id="vsLinkBtn" href="https://instagram.com/colicprotocol" target="_blank" rel="noopener">
-            <span>Watch Demonstration</span> &rarr;
-          </a>
-          <a class="vs-secondary-link" id="vsIgLink" href="https://instagram.com/colicprotocol" target="_blank" rel="noopener">
-            <span>Instagram @colicprotocol</span>
-          </a>
+        <div class="result-section reveal">
+          <div class="score-panel" id="scorePanel"></div>
         </div>
-      </div>
+
+        <div class="result-section reveal">
+          <div class="audit-box" id="answerAudit"></div>
+        </div>
+
+        <div class="result-section reveal">
+          <div class="quick-action" id="quickAction"></div>
+        </div>
+
+        <div class="result-section reveal">
+          <div class="reframe-block" id="reframeBlock"></div>
+        </div>
+
+        <div class="result-section reveal" id="prevalenceBox"></div>
+
+        <div class="result-section reveal">
+          <div class="section-label">Why this pattern points here</div>
+          <div class="headline" id="resultSeeing"></div>
+        </div>
+        <div class="result-section reveal">
+          <div class="section-label">What the research does and doesn't say</div>
+          <p class="science-text" id="resultWhy"></p>
+          <p class="tried-line" id="triedLine"></p>
+        </div>
+        <div class="result-section reveal">
+          <div class="section-label">What else this could be</div>
+          <div class="rules-box"><p id="resultRulesOut"></p></div>
+        </div>
+        <div class="result-section reveal" style="border-bottom:none;">
+          <div class="section-label">What to try tonight</div>
+          <div class="steps-list-result" id="resultSteps"></div>
+        </div>
+        <div class="result-section reveal" style="border-bottom:none; padding-top:6px;">
+          <div class="section-label">What to monitor</div>
+          <p class="science-text" id="resultMonitor"></p>
+        </div>
+      </details>
     </div>
     <div class="cta-section">
       <p class="bridge-line" id="resultBridge"></p>
@@ -883,18 +875,6 @@ a{color:inherit}
           <p class="testimonial-quote">"When I opened the Blueprint, I was honestly blown away. It had everything I had spent weeks learning on my own, plus so much more, all organized into one resource that was actually easy to understand."</p>
           <p class="testimonial-attr">Cassie Reardon, Gumroad review (excerpt)</p>
         </div>
-      </div>
-
-      <div class="section-label">Start here</div>
-      <p class="path-desc">This runs a guided version of tonight's steps for your result, one at a time. No reading required.</p>
-
-      <div class="path-card path-primary">
-        <img class="path-cover" src="/images/checklist-preview.jpg" alt="Tonight's guided protocol preview" loading="lazy" onerror="this.remove()">
-        <span class="path-kicker">Free · Guided · Matched to your result</span>
-        <div class="path-title" id="checklistHook">Start Tonight's Guided Protocol</div>
-        <p class="path-desc">Timed steps, matched to your result, right now.</p>
-        <button class="btn-checklist" id="checklistBtn" type="button" onclick="goToChecklist()">Start Tonight &rarr;</button>
-        <span class="path-primary-sub">We'll carry your details over, so there's nothing to re-enter.</span>
       </div>
 
       <div class="path-card-paid">
@@ -958,6 +938,30 @@ a{color:inherit}
         </div>
         <p class="dm-note">Copies the message above to your clipboard and opens Instagram. Paste it into the chat and hit send. Instagram doesn't let a website fill that in automatically.</p>
       </div>
+
+      <details class="offer-details" style="margin-top:18px">
+        <summary>Further reading and technique videos</summary>
+        <div class="blog-recs-section" id="blogRecsSection">
+          <div class="section-label">In-depth technique guides</div>
+          <h3 class="blog-recs-title">Step-by-Step Practical Reading</h3>
+          <p class="path-desc">Deep-dive protocols matched to your baby's starting point.</p>
+          <div class="guide-grid" id="guideCardGrid"></div>
+        </div>
+
+        <div class="video-spotlight-card" id="videoSpotlightBox">
+          <div class="vs-badge">Demonstration Video</div>
+          <h3 class="vs-title" id="vsTitle">Technique Video</h3>
+          <p class="vs-desc" id="vsDesc">Watch the exact physical positioning demonstrated step-by-step.</p>
+          <div class="vs-actions">
+            <a class="vs-link-btn" id="vsLinkBtn" href="https://instagram.com/colicprotocol" target="_blank" rel="noopener">
+              <span>Watch Demonstration</span> &rarr;
+            </a>
+            <a class="vs-secondary-link" id="vsIgLink" href="https://instagram.com/colicprotocol" target="_blank" rel="noopener">
+              <span>Instagram @colicprotocol</span>
+            </a>
+          </div>
+        </div>
+      </details>
 
       <p class="guarantee-note">Not medical advice. This does not replace your baby's doctor.</p>
     </div>
