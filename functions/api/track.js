@@ -10,6 +10,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const KINDS = ['feed', 'cry', 'sleep', 'diaper'];
 const FEEDING = ['Breastfed', 'Formula-fed', 'Mixed'];
 const ACTIONS = ['shown', 'clicked', 'dismissed'];
+const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const makeCode = () => {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  const c = Array.from(b, (x) => CODE_CHARS[x % CODE_CHARS.length]).join('');
+  return `${c.slice(0, 4)}-${c.slice(4)}`;
+};
 const only = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== null && v !== undefined));
 const cors = (o) => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' });
 const json = (s, b, o) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json', ...cors(o) } });
@@ -45,20 +51,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json(r.ok ? 200 : 502, { ok: r.ok }, allowed);
   }
 
-  if (b.action === 'restore_start' || b.action === 'restore_verify') {
-    const em = str(b.email, 120).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return json(400, { error: 'Invalid email' }, allowed);
-    const AUTH = { 'Content-Type': 'application/json', apikey: env.SUPABASE_ANON_KEY || KEY };
-    const found = await (await rest(`tool_profiles?select=device_id,name,baby_name,baby_age_weeks,feeding_method,red_flag&email=eq.${encodeURIComponent(em)}&order=created_at.asc`)).json().catch(() => []);
-    if (b.action === 'restore_start') {
-      // Same answer whether or not a log exists, so emails cannot be probed.
-      if (Array.isArray(found) && found.length) await fetch(`${URL_}/auth/v1/otp`, { method: 'POST', headers: AUTH, body: JSON.stringify({ email: em, create_user: true }) }).catch(() => {});
-      return json(200, { ok: true }, allowed);
-    }
-    const v = await fetch(`${URL_}/auth/v1/verify`, { method: 'POST', headers: AUTH, body: JSON.stringify({ type: 'email', email: em, token: str(b.code, 10) }) });
-    if (!v.ok || !Array.isArray(found) || !found.length) return json(401, { ok: false }, allowed);
-    const ids = found.map((f) => f.device_id).join(',');
-    const evs = await (await rest(`baby_events?select=id,kind,occurred_at,detail&device_id=in.(${ids})&order=occurred_at.asc&limit=1000`)).json().catch(() => []);
+  if (b.action === 'restore_by_code') {
+    const code = str(b.code, 20).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return json(400, { ok: false }, allowed);
+    const found = await (await rest(`tool_profiles?select=device_id,name,baby_name,baby_age_weeks,feeding_method,red_flag,email,restore_code&restore_code=eq.${encodeURIComponent(code)}&limit=1`)).json().catch(() => []);
+    if (!Array.isArray(found) || !found.length) return json(404, { ok: false }, allowed);
+    const evs = await (await rest(`baby_events?select=id,kind,occurred_at,detail&device_id=eq.${found[0].device_id}&order=occurred_at.asc&limit=1000`)).json().catch(() => []);
     return json(200, { ok: true, device_id: found[0].device_id, profile: found[0], events: evs }, allowed);
   }
 
@@ -69,8 +67,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (email && p.consent !== true) return json(400, { error: 'Consent is required to save an email' }, allowed);
 
   const age = Number(p.age);
+  const rcode = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(p.rcode || '') ? p.rcode : makeCode();
   const profile = {
     device_id: b.device_id,
+    restore_code: rcode,
     updated_at: new Date().toISOString(),
     ...only({
       email, name: str(p.name, 60), baby_name: str(p.baby, 40),
@@ -102,7 +102,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // The email saved here is used only to restore the log. It is deliberately NOT
   // added to the leads table or MailerLite: marketing emails come only from the quiz opt-in.
-  return json(200, { ok: true }, allowed);
+  return json(200, { ok: true, restore_code: rcode }, allowed);
 }
 
 export async function onRequest(ctx) {
