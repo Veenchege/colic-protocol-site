@@ -164,18 +164,28 @@ function render(){if(!C.gate(app,render))return;app.innerHTML=nav()+(view==='tre
 function clock(){clearInterval(tk);var el=document.getElementById('el'),fel=document.getElementById('fel'),sel=document.getElementById('sel');if((tmr&&el)||(ftmr&&fel)||(stmr&&sel)){var lm=-1,f=function(){if(tmr&&el){var s=Math.floor((Date.now()-tmr)/1e3),m=Math.floor(s/60);el.textContent=p2(m)+':'+p2(s%60);if(m!==lm){lm=m;document.getElementById('nudge').innerHTML=nudge(m)}}if(ftmr&&fel){var fs=Math.floor((Date.now()-ftmr)/1e3);fel.textContent=p2(Math.floor(fs/60))+':'+p2(fs%60)}if(stmr&&sel){var ss=Math.floor((Date.now()-stmr)/1e3);sel.textContent=p2(Math.floor(ss/3600))+'h '+p2(Math.floor((ss%3600)/60))+'m'}};f();tk=setInterval(f,1e3)}}
 function q(s){return app.querySelector(s)}
 function bind(){var el;
- app.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){view=b.dataset.v;sheet=edId=null;render();scrollTo(0,0)}});
+ app.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){view=b.dataset.v;sheet=edId=null;function pull(){if(!S.sync)return;api({action:'pull'}).then(function(r){if(!r.ok||!Array.isArray(r.events))return;var have={},chg=false;S.ev.forEach(function(e){have[e.id]=e});r.events.forEach(function(e){if(!have[e.id]&&S.rm.indexOf(e.id)<0){S.ev.push({id:e.id,t:e.occurred_at,k:e.kind,d:e.detail||{}});chg=true}});if(chg){save();render()}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
+render();scrollTo(0,0)}});
  app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){sheet=b.dataset.k;edId=null;var lf=lastOf('feed');feedT=lf&&lf.d.ft||'Breast';render()}});
  app.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){feedT=b.dataset.ft;var bo=feedT==='Bottle';q('#fbr').style.display=bo?'none':'block';q('#fbo').style.display=bo?'block':'none';app.querySelectorAll('[data-ft]').forEach(function(x){x.className=x.dataset.ft===feedT?'p':''})}});
- app.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){edId=b.dataset.ed;sheet=S.ev.filter(function(x){return x.id===edId})[0].k;feedT=S.ev.filter(function(x){return x.id===edId})[0].d.ft||'Breast';render();scrollTo(0,200)}});
+ app.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){edId=b.dataset.ed;sheet=S.ev.filter(function(x){return x.id===edId})[0].k;feedT=S.ev.filter(function(x){return x.id===edId})[0].d.ft||'Breast';function pull(){if(!S.sync)return;api({action:'pull'}).then(function(r){if(!r.ok||!Array.isArray(r.events))return;var have={},chg=false;S.ev.forEach(function(e){have[e.id]=e});r.events.forEach(function(e){if(!have[e.id]&&S.rm.indexOf(e.id)<0){S.ev.push({id:e.id,t:e.occurred_at,k:e.kind,d:e.detail||{}});chg=true}});if(chg){save();render()}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
+render();scrollTo(0,200)}});
  app.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){if(confirm('Delete this entry?')){C.remove(b.dataset.rm);render()}}});
  if(el=q('#cx'))el.onclick=function(){sheet=edId=pre=null;render()};
  if(el=q('#startep'))el.onclick=function(){tmr=Date.now();try{localStorage.setItem('cp_timer',tmr)}catch(e){}render()};
- if(el=q('#stopep'))el.onclick=function(){var m=Math.max(1,Math.round((Date.now()-tmr)/6e4));pre={min:m,when:tmr};tmr=0;try{localStorage.removeItem('cp_timer')}catch(e){}clearInterval(tk);sheet='cry';edId=null;render();scrollTo(0,0)};
+ if(el=q('#stopep'))el.onclick=function(){var m=Math.max(1,Math.round((Date.now()-tmr)/6e4));pre={min:m,when:tmr};tmr=0;try{localStorage.removeItem('cp_timer')}catch(e){}clearInterval(tk);sheet='cry';edId=null;function pull(){if(!S.sync)return;api({action:'pull'}).then(function(r){if(!r.ok||!Array.isArray(r.events))return;var have={},chg=false;S.ev.forEach(function(e){have[e.id]=e});r.events.forEach(function(e){if(!have[e.id]&&S.rm.indexOf(e.id)<0){S.ev.push({id:e.id,t:e.occurred_at,k:e.kind,d:e.detail||{}});chg=true}});if(chg){save();render()}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
+render();scrollTo(0,0)};
  if(el=q('#startft'))el.onclick=function(){ftmr=Date.now();try{localStorage.setItem('cp_ftmr',ftmr)}catch(e){}sheet=null;render()};
- if(el=q('#stopft'))el.onclick=function(){var m=Math.max(1,Math.round((Date.now()-ftmr)/6e4));pre={fa:m,when:ftmr};ftmr=0;try{localStorage.removeItem('cp_ftmr')}catch(e){}feedT='Breast';sheet='feed';edId=null;render();scrollTo(0,0)};
+ if(el=q('#stopft'))el.onclick=function(){var m=Math.max(1,Math.round((Date.now()-ftmr)/6e4));pre={fa:m,when:ftmr};ftmr=0;try{localStorage.removeItem('cp_ftmr')}catch(e){}feedT='Breast';sheet='feed';edId=null;function pull(){if(!S.sync)return;api({action:'pull'}).then(function(r){if(!r.ok||!Array.isArray(r.events))return;var have={},chg=false;S.ev.forEach(function(e){have[e.id]=e});r.events.forEach(function(e){if(!have[e.id]&&S.rm.indexOf(e.id)<0){S.ev.push({id:e.id,t:e.occurred_at,k:e.kind,d:e.detail||{}});chg=true}});if(chg){save();render()}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
+render();scrollTo(0,0)};
  if(el=q('#startst'))el.onclick=function(){stmr=Date.now();try{localStorage.setItem('cp_stmr',stmr)}catch(e){}sheet=null;render()};
- if(el=q('#stopst'))el.onclick=function(){var h=Math.max(0.5,Math.round((Date.now()-stmr)/18e5)/2);pre={hrs:h,when:stmr};stmr=0;try{localStorage.removeItem('cp_stmr')}catch(e){}sheet='sleep';edId=null;render();scrollTo(0,0)};
+ if(el=q('#stopst'))el.onclick=function(){var h=Math.max(0.5,Math.round((Date.now()-stmr)/18e5)/2);pre={hrs:h,when:stmr};stmr=0;try{localStorage.removeItem('cp_stmr')}catch(e){}sheet='sleep';edId=null;function pull(){if(!S.sync)return;api({action:'pull'}).then(function(r){if(!r.ok||!Array.isArray(r.events))return;var have={},chg=false;S.ev.forEach(function(e){have[e.id]=e});r.events.forEach(function(e){if(!have[e.id]&&S.rm.indexOf(e.id)<0){S.ev.push({id:e.id,t:e.occurred_at,k:e.kind,d:e.detail||{}});chg=true}});if(chg){save();render()}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
+render();scrollTo(0,0)};
  if(el=q('#utog'))el.onclick=function(){unit=unit==='ml'?'oz':'ml';try{localStorage.setItem('cp_unit',unit)}catch(e){}render()};
  if(el=q('#copysum'))el.onclick=function(){var txt=buildSummary();if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){q('#cmsg').textContent='Copied to clipboard.'}).catch(function(){q('#cmsg').textContent=txt});else q('#cmsg').textContent=txt};
  if(el=q('#a2hsx'))el.onclick=function(){try{localStorage.setItem('cp_a2hs','1')}catch(e){}render()};
@@ -200,6 +210,8 @@ function bind(){var el;
  if(el=q('#syncoff'))el.onclick=function(){if(!confirm('Delete the online copy? Your log stays on this phone.'))return;S.sync=false;C.save();C.sync({action:'delete'}).then(render)};
  if(el=q('#csv'))el.onclick=function(){var r=[['time','kind','type_or_stool','amount_min_ml_or_hours','tried','helped']].concat(S.ev.slice().sort(function(a,b){return new Date(a.t)-new Date(b.t)}).map(function(e){var d=e.d;return[e.t,e.k,d.ft||d.s||'',d.fa||d.min||d.hrs||'',d.tried||'',d.helped||'']}));var u=URL.createObjectURL(new Blob([r.map(function(x){return x.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='bloom-log.csv';a.click()};
  if(el=q('#del'))el.onclick=function(){if(!confirm('Delete all data saved on this device and on our servers?'))return;C.sync({action:'delete'}).then(function(){localStorage.removeItem('cpx_v1');localStorage.removeItem('cp_timer');location.reload()})}}
+function pull(){if(!S.sync)return;api({action:'pull'}).then(function(r){if(!r.ok||!Array.isArray(r.events))return;var have={},chg=false;S.ev.forEach(function(e){have[e.id]=e});r.events.forEach(function(e){if(!have[e.id]&&S.rm.indexOf(e.id)<0){S.ev.push({id:e.id,t:e.occurred_at,k:e.kind,d:e.detail||{}});chg=true}});if(chg){save();render()}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
 render();
 })();
 </script></body></html>

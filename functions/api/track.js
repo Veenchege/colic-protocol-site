@@ -38,6 +38,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json(r.ok ? 200 : 502, { ok: r.ok }, allowed);
   }
 
+  if (b.action === 'pull') {
+    const evs = await (await rest(`baby_events?select=id,kind,occurred_at,detail&device_id=eq.${b.device_id}&order=occurred_at.asc&limit=1000`)).json().catch(() => []);
+    return json(200, { ok: true, events: Array.isArray(evs) ? evs : [] }, allowed);
+  }
+
   if (b.action === 'remove') {
     const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 100).filter((i) => typeof i === 'string' && /^[\w-]{1,64}$/.test(i));
     if (!ids.length) return json(200, { ok: true }, allowed);
